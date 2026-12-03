@@ -37,11 +37,29 @@ I need you to translate the article I'm attaching.
 
 ## Internal blog links
 
-- If you find links to other articles on `blog.deephacking.tech`, check the article's identifier in the frontmatter and look for the same article in the other language. Once you find it, modify the URL: change `/en/` to `/es/` and replace the article ID with the translated article's ID. This applies regardless of whether the source article is in English or Spanish.
+- If you find links to other articles on `blog.deephacking.tech`, look in `posts/es/` for the article with the same `id` in its frontmatter (the `id` is shared by both versions of an article). The Spanish URL uses that file's name, without `.md` and in lowercase, and changes `/en/` to `/es/`. This applies to both full and relative URLs (`/en/posts/...`).
   - Example:
-    - Original: `https://blog.deephacking.tech/en/my-example-article`
-    - Translated: `https://blog.deephacking.tech/es/mi-articulo-de-ejemplo`
+    - Original: `https://blog.deephacking.tech/en/posts/how-the-kerberos-protocol-works/`
+    - Translated: `https://blog.deephacking.tech/es/posts/como-funciona-el-protocolo-kerberos/`
+- If the link has an anchor (`#...`), replace it with the anchor of the equivalent heading in the Spanish article, following the rules in the "Table of contents and anchors" section.
+
+## Table of contents and anchors
+
+- Table of contents anchors (`#...`) are generated from the text of each heading. When you translate the headings, regenerate the anchors from the translated text; do not copy them from the original or translate them word by word.
+- Rules for writing an anchor:
+  - Everything in lowercase.
+  - Every space becomes a hyphen (`-`). This means a hyphen surrounded by spaces in the heading becomes three consecutive hyphens.
+  - Punctuation, symbols, and emojis are removed: `¿`, `?`, `¡`, `!`, `:`, `,`, `.`, `;`, `(`, `)`, quotes, `/`, `#`, `&`, `~`, etc.
+  - Accented letters, `ñ`, numbers, hyphens, and underscores are kept.
+  - If two headings produce the same anchor, the second one gets `-1` appended, the third one `-2`, and so on.
+- Examples:
+  - `## What is the BSCP?` → `## ¿Qué es el BSCP?` → `#qué-es-el-bscp`
+  - `## Example 1 - Same Origin` → `## Ejemplo 1 - Mismo origen` → `#ejemplo-1---mismo-origen`
+
+## Images
+
+- Do not change image paths or file names: the translated version uses exactly the same paths as the original (for example, `./images/burp-capture-1.png`). Translate only the alternative text (`alt`).
 
 ## Comments
 
-- If the text contains any reference or call to action inviting readers to leave comments (for example, "leave your thoughts in the comments below"), remove it, as the blog currently does not have commenting functionality.
+- The blog has no comments. If the text invites readers to leave comments (for example, "leave your thoughts in the comments below"), replace the invitation with one to the [Discord de Deep Hacking](https://discord.gg/TVcDmHduAm). If the original already invites readers to the Deep Hacking Discord, translate it and keep the link.

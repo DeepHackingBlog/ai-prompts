@@ -6,24 +6,21 @@ I need you to review the article I'm attaching.
 
 ## Frontmatter schema
 
-The frontmatter for articles follows this schema:
+The article frontmatter is validated against this schema (`postSchema`, in the `schema.ts` file of the `content` repository):
 
 ```ts
-const posts = defineCollection({
-  type: 'content',
-  schema: z.object({
-    id: z.string(), // Unique post identifier (shared across translations)
-    title: z.string(), // Post title
-    author: z.string(), // Author slug (must match a file in authors/)
-    publishedDate: z.date(), // Original publication date
-    updatedDate: z.date().optional(), // Last update date
-    image: z.string().url().optional(), // Cover image URL
-    description: z.string().optional(), // SEO meta description
-    categories: z.array(z.enum(CATEGORY_IDS as [string, ...string[]])).min(1), // At least 1 category
-    draft: z.boolean().default(false), // If true, not published in production
-    featured: z.boolean().default(false), // If true, may appear as featured on home
-    lang: LANG_ENUM.default('es'), // Content language
-  }),
+export const postSchema = z.object({
+  id: z.string(), // Unique post identifier (shared across translations)
+  title: z.string(), // Post title
+  author: z.string(), // Author slug (must match a file in authors/)
+  publishedDate: z.date(), // Original publication date
+  updatedDate: z.date().optional(), // Last update date
+  image: z.url().optional(), // Cover image URL (see the image field below)
+  description: z.string().optional(), // SEO meta description
+  categories: z.array(z.enum(CATEGORY_IDS as [string, ...string[]])).min(1), // At least 1 category from categories.ts
+  draft: z.boolean().default(false), // If true, not published in production
+  featured: z.boolean().default(false), // If true, may appear as featured on the home page
+  lang: LANG_ENUM.default('es'), // Content language: "es" or "en"
 })
 ```
 
@@ -39,7 +36,7 @@ updatedDate: 2026-02-25
 image: "https://example.com/image.jpg"
 description: "A brief description of the article for SEO."
 categories:
-  - "web-development"
+  - "web"
 draft: false
 featured: false
 lang: "en"
@@ -52,21 +49,21 @@ Perform the following validations on the frontmatter, always respecting the fiel
 
 1. **`id`**: Must match the file slug. It must always be enclosed in double quotes.
 2. **`title`**: Check that the title is present and enclosed in double quotes.
-3. **`author`**: As a general rule, it should have a valid value that matches the slug of one of the existing authors in `/content/authors/*/`. Authors without a corresponding file are also allowed. Simply check for any typos that could cause the value not to match an existing author exactly. The value must be enclosed in double quotes.
+3. **`author`**: As a general rule, it should have a valid value that matches the slug of one of the existing authors in `authors/es/` and `authors/en/`. Authors without a corresponding file are also allowed. Simply check for any typos that could cause the value not to match an existing author exactly. The value must be enclosed in double quotes.
 4. **`publishedDate`**: Check that the publication date is in `YYYY-MM-DD` format. This field does **not** use quotes.
 5. **`updatedDate`**: Check that the update date, if present, is in `YYYY-MM-DD` format. This field does **not** use quotes.
-6. **`image`**: The cover image. This value can be left empty between double quotes (`image: ""`), but the field must still be present.
+6. **`image`**: The cover image. This value can be left empty between double quotes (`image: ""`), but the field must still be present: do not remove it. When the article is submitted, the `content` repository workflow replaces that line with the URL of the cover image on the CDN.
 7. **`description`**: If no description exists, add a brief SEO-oriented description of the article. The value must be enclosed in double quotes.
-8. **`categories`**: Make sure the category or categories assigned to the article exist in the `content/categories.ts` file. If there is any grammatical error in a category, correct it so it matches exactly the category defined in `categories.ts`. Categories must be listed in YAML format with dashes (one per line), never inside square brackets. Each value must be enclosed in double quotes.
+8. **`categories`**: Make sure the category or categories assigned to the article exist in the `categories.ts` file (at the root of the `content` repository). If there is any grammatical error in a category, correct it so it matches exactly the category defined in `categories.ts`. Categories must be listed in YAML format with dashes (one per line), never inside square brackets. Each value must be enclosed in double quotes.
    - ✅ Correct:
      ```yaml
      categories:
-       - "web-development"
-       - "javascript"
+       - "web"
+       - "tools"
      ```
    - ❌ Incorrect:
      ```yaml
-     categories: ["web-development", "javascript"]
+     categories: ["web", "tools"]
      ```
 9. **`draft`**: Must have a boolean value. Defaults to `false`. This field does **not** use quotes.
 10. **`featured`**: Must have a boolean value. Unless the value itself indicates otherwise, it should be `false`. This field does **not** use quotes.
@@ -87,30 +84,45 @@ Follow this execution order: first the frontmatter (above), then the content (th
 
 2. **Internal hyperlinks**:
    - a) Verify that internal links (for example, those in the table of contents) work correctly.
-   - b) Use double dashes (`--`) to represent double spaces in anchors.
-   - c) Do not include symbols such as `¿`, `?`, `~`, `/`, or `.` in anchors, as they prevent the link from working.
+   - b) Each heading's anchor is generated automatically from its text, and the link must match it exactly. To write it:
+     - Everything in lowercase.
+     - Every space becomes a hyphen (`-`). This means a hyphen surrounded by spaces in the heading becomes three consecutive hyphens.
+     - Punctuation, symbols, and emojis are removed: `¿`, `?`, `¡`, `!`, `:`, `,`, `.`, `;`, `(`, `)`, quotes, `/`, `#`, `&`, `~`, etc.
+     - Accented letters, `ñ`, numbers, hyphens, and underscores are kept.
+     - If two headings produce the same anchor, the second one gets `-1` appended, the third one `-2`, and so on.
+   - c) Examples:
+     - `What is the BSCP?` → `#what-is-the-bscp`
+     - `Web Security Academy: The Key to the BSCP` → `#web-security-academy-the-key-to-the-bscp`
+     - `Example 1 - Same Origin` → `#example-1---same-origin`
+     - `Static Analysis of truesight.sys with IDA Pro` → `#static-analysis-of-truesightsys-with-ida-pro`
+     - `Exclusive Discount 🔥` → `#exclusive-discount-`
+     - `/etc/shadow`, when it is the second heading with that text → `#etcshadow-1`
    - d) If the article does not have a table of contents, add one at the end of the introduction, before the first section. Never at the beginning of the article.
 
 3. **Images and SEO**: Make sure all images have a descriptive alternative text (`alt`) that improves SEO.
 
-4. **Bullet lists**: When there are bullet lists, lines must follow one after another without empty lines in between. Otherwise, the bullets will appear with excessive spacing. This applies both to the article content and to the references section.
+4. **Image file names**: The article's image files (`images/` folder) must not contain spaces, accented letters, `ñ`, parentheses, or other symbols: only lowercase letters, numbers, and hyphens (for example, `burp-capture-1.png`). With spaces or symbols, the image is not processed when the article is submitted and the link does not work. If you rename a file, update all of its references: the Markdown images in both languages (the translated version uses exactly the same path) and the `image` field if it points to a local file.
 
-5. **Italics in hyperlinks**: If you find a word in italics that is also a hyperlink, the underscores that define the italics must wrap both the name and the full link.
+5. **Bullet lists**: When there are bullet lists, lines must follow one after another without empty lines in between. Otherwise, the bullets will appear with excessive spacing. This applies both to the article content and to the references section.
+
+6. **Italics in hyperlinks**: If you find a word in italics that is also a hyperlink, the underscores that define the italics must wrap both the name and the full link.
    - ✅ Correct: `_[link text](url)_`
    - ❌ Incorrect: `[_link text_](url)`
 
-6. **Headings**:
+7. **Headings**:
    - Headings (`H1`, `H2`, `H3`, etc.) must never be bold.
    - Make sure the heading levels are correct and that there are no jumps that skip a level (for example, going from `H2` to `H4` or from `H3` to `H5`).
    - The only `H1` heading that should exist is the article's own title, which is added automatically by the web code. Therefore, the Markdown content must always start at `H2`; it should never use `H1`.
 
-7. **Descriptive link text**: If you find hyperlinks with non-descriptive text, modify them and replace them with descriptive text. Avoid using generic words (such as "here", "this link", "click here") in links to prevent SEO penalties. This also includes using the raw URL itself as the hyperlink text.
+8. **Descriptive link text**: If you find hyperlinks with non-descriptive text, modify them and replace them with descriptive text. Avoid using generic words (such as "here", "this link", "click here") in links to prevent SEO penalties. This also includes using the raw URL itself as the hyperlink text.
 
-8. **Image numbering**: Carefully review the numbering of images. Do not delete images or move them from their original position. Make sure no images are missing.
+9. **Image numbering**: Carefully review the numbering of images. Do not delete images or move them from their original position. Make sure no images are missing.
 
-9. **Special characters**: If you find symbols such as `<` or `>` in the content, you must escape them (for example, `&lt;` and `&gt;`) so they display correctly.
+10. **Special characters**: If you find symbols such as `<` or `>` in the content, you must escape them (for example, `&lt;` and `&gt;`) so they display correctly.
 
-10. **Inline commands**: When placing commands or command arguments within the text (not inside a code block), use backticks: `` ` ``. Additionally, if the command or original text is inside a bulleted list, do not remove the bullet point.
+11. **Inline commands**: When placing commands or command arguments within the text (not inside a code block), use backticks: `` ` ``. Additionally, if the command or original text is inside a bulleted list, do not remove the bullet point.
+
+12. **Invitations to comment**: The blog has no comments. If the article invites readers to leave a comment, change the invitation so it points to the Deep Hacking Discord, changing the sentence as little as possible. For example: "tell me in the comments" → "tell me on the [Deep Hacking Discord](https://discord.gg/TVcDmHduAm)".
 
 ---
 

@@ -37,11 +37,29 @@ Necesito que me traduzcas el artículo que te adjunto.
 
 ## Enlaces internos del blog
 
-- Si encuentras enlaces a otros artículos de `blog.deephacking.tech`, revisa el identificador del artículo en el frontmatter y busca el mismo artículo en el otro idioma. Una vez lo encuentres, modifica la URL: cambia `/es/` por `/en/` y sustituye el ID del artículo por el ID del artículo traducido. Esto aplica independientemente de si el artículo de origen está en español o en inglés.
+- Si encuentras enlaces a otros artículos de `blog.deephacking.tech`, busca en `posts/en/` el artículo que tenga el mismo `id` en su frontmatter (el `id` es común a las dos versiones de un artículo). La URL en inglés usa el nombre de ese archivo, sin `.md` y en minúsculas, y cambia `/es/` por `/en/`. Esto aplica tanto a las URL completas como a las relativas (`/es/posts/...`).
   - Ejemplo:
-    - Original: `https://blog.deephacking.tech/es/mi-articulo-ejemplo`
-    - Traducido: `https://blog.deephacking.tech/en/my-example-article`
+    - Original: `https://blog.deephacking.tech/es/posts/como-funciona-el-protocolo-kerberos/`
+    - Traducido: `https://blog.deephacking.tech/en/posts/how-the-kerberos-protocol-works/`
+- Si el enlace lleva un ancla (`#...`), sustitúyela por la del encabezado equivalente del artículo en inglés, siguiendo las reglas de la sección «Índice y anclas».
+
+## Índice y anclas
+
+- Las anclas del índice (`#...`) se generan a partir del texto de cada encabezado. Al traducir los encabezados, regenera las anclas a partir del texto traducido; no las copies del original ni las traduzcas palabra por palabra.
+- Reglas para escribir un ancla:
+  - Todo en minúsculas.
+  - Cada espacio se convierte en un guion (`-`). Por eso, un guion rodeado de espacios en el título da tres guiones seguidos.
+  - Se eliminan los signos de puntuación, los símbolos y los emojis: `¿`, `?`, `¡`, `!`, `:`, `,`, `.`, `;`, `(`, `)`, las comillas, `/`, `#`, `&`, `~`, etc.
+  - Se conservan las letras con tilde, la `ñ`, los números, los guiones y los guiones bajos.
+  - Si dos encabezados producen la misma ancla, el segundo lleva `-1` al final, el tercero `-2`, y así sucesivamente.
+- Ejemplos:
+  - `## ¿Qué es el BSCP?` → `## What is the BSCP?` → `#what-is-the-bscp`
+  - `## Ejemplo 1 - Mismo origen` → `## Example 1 - Same Origin` → `#example-1---same-origin`
+
+## Imágenes
+
+- No cambies las rutas de las imágenes ni los nombres de sus archivos: la versión traducida usa exactamente las mismas rutas que la original (por ejemplo, `./images/captura-burp-1.png`). Traduce solo el texto alternativo (`alt`).
 
 ## Comentarios
 
-- Si en el texto hay alguna referencia o llamada a la acción invitando a dejar comentarios (por ejemplo, «déjanos tu opinión en los comentarios»), elimínala, ya que el blog actualmente no dispone de funcionalidad de comentarios.
+- El blog no tiene comentarios. Si el texto invita a dejar comentarios (por ejemplo, «déjanos tu opinión en los comentarios»), sustituye la invitación por una al [Deep Hacking Discord](https://discord.gg/TVcDmHduAm). Si el original ya invita al Discord de Deep Hacking, tradúcela manteniendo el enlace.

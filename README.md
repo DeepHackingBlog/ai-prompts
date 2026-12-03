@@ -31,7 +31,7 @@ The blog is multilingual (Spanish and English), so there are two sets of prompts
 
 ## Important: run these prompts inside the content repository
 
-Some prompts contain references to relative paths (e.g., `content/categories.ts`, `content/authors/*/`, `posts/es/`, `posts/en/`) that only exist in the [DeepHackingBlog/content](https://github.com/DeepHackingBlog/content) repository.
+Some prompts contain references to relative paths (e.g., `categories.ts`, `authors/`, `posts/es/`, `posts/en/`) that only exist in the [DeepHackingBlog/content](https://github.com/DeepHackingBlog/content) repository.
 
 **It is strongly recommended to run these prompts only after the article has been moved into the cloned `content` repository,** so that the AI can correctly resolve those paths, verify existing categories and authors, and write the translated output file to the right location.
 

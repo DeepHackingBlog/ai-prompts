@@ -31,7 +31,7 @@ El blog es multiidioma (español e inglés), por lo que existen dos conjuntos de
 
 ## Importante: ejecutar estos prompts dentro del repositorio de contenido
 
-Algunos prompts contienen referencias a rutas relativas (por ejemplo, `content/categories.ts`, `content/authors/*/`, `posts/es/`, `posts/en/`) que solo existen en el repositorio [DeepHackingBlog/content](https://github.com/DeepHackingBlog/content).
+Algunos prompts contienen referencias a rutas relativas (por ejemplo, `categories.ts`, `authors/`, `posts/es/`, `posts/en/`) que solo existen en el repositorio [DeepHackingBlog/content](https://github.com/DeepHackingBlog/content).
 
 **Se recomienda encarecidamente ejecutar estos prompts únicamente después de haber movido el artículo al repositorio `content` clonado,** para que la IA pueda resolver correctamente esas rutas, verificar las categorías y autores existentes y escribir el archivo traducido en la ubicación correcta.
 
